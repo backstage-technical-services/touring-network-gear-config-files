@@ -420,7 +420,11 @@ def _check_same_vlan_reachability(
             f"::error title=Batfish ICMP reachability::VLAN {vlan_id} has at least "
             f"{len(failures)} failing reachability examples."
         )
-        print(f"  Example failing flow: {failures.iloc[0]['Flow']}")
+        example = failures.iloc[0]
+        print(f"  Example failing flow: {example['Flow']}")
+        traces = example["Traces"]
+        if traces:
+            print(f"  Example failure trace: {traces[0]}")
     return passed
 
 
