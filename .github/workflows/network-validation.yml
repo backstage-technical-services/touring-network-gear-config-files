@@ -1,0 +1,53 @@
+name: Network configuration validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-lint:
+    name: Static lint and FW26 assertions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run config lint and event assertions
+        run: python scripts/config_lint.py
+      - name: Run linter unit tests
+        run: python -m unittest discover -s tests -v
+
+  batfish:
+    name: Batfish topology and reachability
+    needs: static-lint
+    runs-on: ubuntu-latest
+    services:
+      batfish:
+        image: batfish/allinone:test-2026.12.31.4021
+        ports:
+          - 9997:9997
+          - 9996:9996
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out pull request base for comparison
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Batfish client
+        run: python -m pip install -r requirements-batfish.txt
+      - name: Analyze inferred FW26 snapshot
+        env:
+          BATFISH_BASELINE_DIR: ${{ github.workspace }}/baseline
+        run: python scripts/batfish_model.py

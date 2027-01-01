@@ -1,0 +1,33 @@
+{
+  "confidence": "inferred",
+  "assumptions": [
+    "A trunks carry VLANs 2, 34, 100-108, and 201; B trunks carry VLANs 50, 51, and 60.",
+    "For each switch, ports 43/45 connect to the first peer listed below; ports 44/46 connect to the second peer. A ports pair with A ports and B ports with B ports.",
+    "The SR router-facing A/B ports are modeled as two logical router interfaces so their separate switch VLAN allow-lists can be represented."
+  ],
+  "a_vlans": [2, 34, 100, 101, 102, 103, 104, 105, 106, 107, 108, 201],
+  "b_vlans": [50, 51, 60],
+  "peer_order": {
+    "foh-1": ["foh-2", "sl-2"],
+    "foh-2": ["foh-1", "sr-1"],
+    "sr-1": ["sr-2", "foh-2"],
+    "sr-2": ["sr-1", "sl-1"],
+    "sl-1": ["sl-2", "sr-2"],
+    "sl-2": ["sl-1", "foh-1"]
+  },
+  "router_links": [
+    {
+      "switch": "sr-1",
+      "switch_interface": "TenGigabitEthernet1/1/1",
+      "router_interface": "GigabitEthernet0/0",
+      "role": "A"
+    },
+    {
+      "switch": "sr-1",
+      "switch_interface": "TenGigabitEthernet1/1/3",
+      "router_interface": "GigabitEthernet0/1",
+      "role": "B"
+    }
+  ],
+  "synthetic_host_last_octet_base": 240
+}

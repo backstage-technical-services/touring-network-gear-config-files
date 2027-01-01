@@ -1,0 +1,48 @@
+{
+  "event": "FW26",
+  "scope": "The six Cisco touring-rack switches represented by configs in this repository.",
+  "required_vlans": [2, 34, 50, 51, 60, 100, 101, 102, 103, 104, 105, 106, 107, 108, 201],
+  "minimum_access_ports_per_vlan": 1,
+  "switches": [
+    {
+      "name": "foh-1",
+      "hostname": "bts-cisco-foh-1",
+      "config": "bts_touring_rack_switches_tidy_configs_2024/foh_rack_sw1_config_19082024.txt",
+      "management_ip": "10.0.2.1"
+    },
+    {
+      "name": "foh-2",
+      "hostname": "bts-cisco-foh-2",
+      "config": "bts_touring_rack_switches_tidy_configs_2024/foh_rack_sw2_config_19082024.txt",
+      "management_ip": "10.0.2.2"
+    },
+    {
+      "name": "sr-1",
+      "hostname": "bts-cisco-sr-1",
+      "config": "bts_touring_rack_switches_tidy_configs_2024/sr_rack_sw1_config_19082024.txt",
+      "management_ip": "10.0.2.3"
+    },
+    {
+      "name": "sr-2",
+      "hostname": "bts-cisco-sr-2",
+      "config": "bts_touring_rack_switches_tidy_configs_2024/sr_rack_sw2_config_19082024.txt",
+      "management_ip": "10.0.2.4"
+    },
+    {
+      "name": "sl-1",
+      "hostname": "bts-cisco-sl-1",
+      "config": "bts_touring_rack_switches_tidy_configs_2024/sl_rack_sw1_config_19082024.txt",
+      "management_ip": "10.0.2.5"
+    },
+    {
+      "name": "sl-2",
+      "hostname": "bts-cisco-sl-2",
+      "config": "bts_touring_rack_switches_tidy_configs_2024/sl_rack_sw2_config_19082024.txt",
+      "management_ip": "10.0.2.6"
+    }
+  ],
+  "coverage_notes": [
+    "Event-planned Comware switches and Aruba APs without matching current configs in this repository are not covered by these assertions.",
+    "No endpoint-to-port map is required: any eligible access port assigned to the required VLAN is acceptable."
+  ]
+}
