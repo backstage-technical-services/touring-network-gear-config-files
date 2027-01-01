@@ -440,7 +440,7 @@ def _check_layer1_edges(bf: Any, expected_edge_count: int) -> bool:
 
 
 def _vlan_start_location(vlan_id: int) -> str:
-    return f"@enter(/probe-.*-vlan-{vlan_id}/[eth0])"
+    return f"@enter(/^probe-.*-vlan-{vlan_id}$/[eth0])"
 
 
 def _check_same_vlan_reachability(
