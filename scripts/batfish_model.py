@@ -113,8 +113,12 @@ def build_core_links(
                     role_vlans[role],
                     role,
                 )
-                left = (switch_name, local.name)
-                right = (peer_name, remote.name)
+                local_hostname = parsed_switches[switch_name].hostname
+                remote_hostname = parsed_switches[peer_name].hostname
+                if not local_hostname or not remote_hostname:
+                    raise ValueError("core switch configs must define hostnames")
+                left = (local_hostname, local.name)
+                right = (remote_hostname, remote.name)
                 key = tuple(sorted((f"{left[0]}|{left[1]}", f"{right[0]}|{right[1]}")))
                 edge = {
                     "node1": {"hostname": left[0], "interfaceName": left[1]},

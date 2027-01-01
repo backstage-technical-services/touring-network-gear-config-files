@@ -72,6 +72,33 @@ class BatfishTopologyTests(unittest.TestCase):
             edge_interfaces,
         )
 
+    def test_uses_config_hostnames_for_core_link_endpoints(self):
+        switches = {
+            name: parse_cisco(self._config(f"bts-{name}"), f"{name}.cfg")
+            for name in self.topology["peer_order"]
+        }
+
+        edges = build_core_links(self.topology, switches)
+        edge_interfaces = {
+            frozenset(
+                (
+                    (edge["node1"]["hostname"], edge["node1"]["interfaceName"]),
+                    (edge["node2"]["hostname"], edge["node2"]["interfaceName"]),
+                )
+            )
+            for edge in edges
+        }
+
+        self.assertIn(
+            frozenset(
+                (
+                    ("bts-s1", "GigabitEthernet1/0/43"),
+                    ("bts-s2", "GigabitEthernet1/0/43"),
+                )
+            ),
+            edge_interfaces,
+        )
+
     def test_rejects_trunk_with_unexpected_vlan_role(self):
         self.switches["s1"] = parse_cisco(
             self._config("s1", wrong_a_vlan=True),
