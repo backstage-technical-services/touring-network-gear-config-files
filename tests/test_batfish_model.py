@@ -15,9 +15,9 @@ class BatfishTopologyTests(unittest.TestCase):
             "peer_order": {
                 "s1": ["s2", "s6"],
                 "s2": ["s1", "s3"],
-                "s3": ["s2", "s4"],
+                "s3": ["s4", "s2"],
                 "s4": ["s3", "s5"],
-                "s5": ["s4", "s6"],
+                "s5": ["s6", "s4"],
                 "s6": ["s5", "s1"],
             },
         }
