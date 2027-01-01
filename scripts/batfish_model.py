@@ -372,6 +372,69 @@ def _check_layer1_edges(bf: Any, expected_edge_count: int) -> bool:
             f"Layer-1 edges but Batfish loaded {len(edges)}."
         )
         return False
+    interface_properties = (
+        bf.q.interfaceProperties()
+        .answer(snapshot="candidate")
+        .frame()
+    )
+    modeled_interfaces = {
+        str(row["Interface"]): row
+        for _, row in interface_properties.iterrows()
+    }
+    inactive_endpoints = sorted(
+        {
+            str(endpoint)
+            for _, edge in edges.iterrows()
+            for endpoint in (edge["Interface"], edge["Remote_Interface"])
+            if str(endpoint) not in modeled_interfaces
+            or not bool(modeled_interfaces[str(endpoint)]["Active"])
+        }
+    )
+    if inactive_endpoints:
+        print(
+            f"::error title=Batfish topology::{len(inactive_endpoints)} supplied "
+            "Layer-1 endpoints are missing or inactive in Batfish's model."
+        )
+        for endpoint in inactive_endpoints[:10]:
+            print(f"  Missing or inactive endpoint: {endpoint}")
+        return False
+    invalid_probe_ports = []
+    for _, edge in edges.iterrows():
+        endpoints = (str(edge["Interface"]), str(edge["Remote_Interface"]))
+        probe_interface = next(
+            (endpoint for endpoint in endpoints if endpoint.startswith("probe-")),
+            None,
+        )
+        if probe_interface is None:
+            continue
+        switch_interface = next(
+            endpoint for endpoint in endpoints if endpoint != probe_interface
+        )
+        vlan_text = (
+            probe_interface.rsplit("-vlan-", maxsplit=1)[-1]
+            .split("[", maxsplit=1)[0]
+        )
+        port = modeled_interfaces[switch_interface]
+        try:
+            access_vlan = int(port["Access_VLAN"])
+        except (TypeError, ValueError):
+            access_vlan = None
+        if (
+            str(port["Switchport_Mode"]).lower() != "access"
+            or access_vlan != int(vlan_text)
+        ):
+            invalid_probe_ports.append(
+                f"{switch_interface}: expected access VLAN {vlan_text}, "
+                f"found mode={port['Switchport_Mode']}, VLAN={port['Access_VLAN']}"
+            )
+    if invalid_probe_ports:
+        print(
+            f"::error title=Batfish topology::{len(invalid_probe_ports)} synthetic "
+            "probe links do not terminate on the expected access VLAN."
+        )
+        for port in invalid_probe_ports[:10]:
+            print(f"  {port}")
+        return False
     print(f"Batfish topology: loaded {len(edges)} inferred Layer-1 edges.")
     return True
 
