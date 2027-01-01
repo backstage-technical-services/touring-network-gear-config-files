@@ -376,17 +376,26 @@ def _check_layer1_edges(bf: Any, expected_edge_count: int) -> bool:
     return True
 
 
+def _vlan_start_location(vlan_id: int) -> str:
+    if vlan_id == 2:
+        return "@enter(/bts-cisco-.*/[Vlan2])"
+    return f"@enter(/probe-.*-vlan-{vlan_id}/[eth0])"
+
+
 def _check_same_vlan_reachability(
     bf: Any,
     probe_addresses: dict[int, list[str]],
 ) -> bool:
-    from pybatfish.datamodel import HeaderConstraints
+    from pybatfish.datamodel import HeaderConstraints, PathConstraints
 
     passed = True
     for vlan_id, addresses in sorted(probe_addresses.items()):
         address_specifier = ",".join(addresses)
         failures = (
             bf.q.reachability(
+                pathConstraints=PathConstraints(
+                    startLocation=_vlan_start_location(vlan_id)
+                ),
                 headers=HeaderConstraints(
                     srcIps=address_specifier,
                     dstIps=address_specifier,
@@ -411,6 +420,7 @@ def _check_same_vlan_reachability(
             f"::error title=Batfish ICMP reachability::VLAN {vlan_id} has at least "
             f"{len(failures)} failing reachability examples."
         )
+        print(f"  Example failing flow: {failures.iloc[0]['Flow']}")
     return passed
 
 
@@ -419,7 +429,7 @@ def _report_baseline_changes(
     candidate_addresses: dict[int, list[str]],
     baseline_addresses: dict[int, list[str]],
 ) -> None:
-    from pybatfish.datamodel import HeaderConstraints
+    from pybatfish.datamodel import HeaderConstraints, PathConstraints
 
     addresses = sorted(
         {
@@ -428,8 +438,13 @@ def _report_baseline_changes(
             for address in vlan_addresses
         }
     )
+    vlan_ids = set(candidate_addresses) | set(baseline_addresses)
+    start_locations = ",".join(
+        _vlan_start_location(vlan_id) for vlan_id in sorted(vlan_ids)
+    )
     changes = (
         bf.q.differentialReachability(
+            pathConstraints=PathConstraints(startLocation=start_locations),
             headers=HeaderConstraints(
                 srcIps=",".join(addresses),
                 dstIps=",".join(addresses),

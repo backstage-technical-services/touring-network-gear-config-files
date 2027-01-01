@@ -15,10 +15,11 @@ A separate Batfish job parses the six Cisco rack-switch configs and checks that
 the expected VLANs appear in Batfish's model. It also builds an inferred
 FW26 topology from [reachability_topology.json](validation/reachability_topology.json),
 adds one synthetic probe endpoint per required non-management VLAN on each
-switch, and checks same-VLAN ICMP echo reachability. On pull requests it
-compares modeled reachability with the base branch and reports behavior changes
-for review; these cross-VLAN differences are informational, not an assertion
-that the baseline policy is correct. Interface/link failure simulation remains
+switch, and checks same-VLAN ICMP echo reachability from modeled endpoints
+(synthetic probes and switch management SVIs). On pull requests it compares
+modeled reachability with the base branch and reports behavior changes for
+review; these cross-VLAN differences are informational, not an assertion that
+the baseline policy is correct. Interface/link failure simulation remains
 deferred.
 
 The link mapping assumes that interfaces 43/45 connect to the first peer and
