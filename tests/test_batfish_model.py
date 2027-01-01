@@ -131,6 +131,9 @@ class BatfishTopologyTests(unittest.TestCase):
                 config += (
                     "interface GigabitEthernet1/0/1\n"
                     " switchport mode access\n"
+                    " switchport access vlan 2\n"
+                    "interface GigabitEthernet1/0/2\n"
+                    " switchport mode access\n"
                     " switchport access vlan 100\n"
                 )
                 config_path = switch_dir / f"{name}.cfg"
@@ -173,8 +176,22 @@ class BatfishTopologyTests(unittest.TestCase):
             )
 
             self.assertEqual(len(expected_files), 7)
-            self.assertEqual(edge_count, 18)
+            self.assertEqual(edge_count, 24)
+            self.assertEqual(addresses[2][0], "10.0.2.241")
             self.assertEqual(addresses[100][0], "10.10.100.241")
+            management_probe = json.loads(
+                (snapshot / "hosts" / "probe-s1-vlan-2.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(
+                management_probe["hostInterfaces"]["eth0"]["prefix"],
+                "10.0.2.241/16",
+            )
+            self.assertEqual(
+                management_probe["hostInterfaces"]["eth0"]["gateway"],
+                "10.0.2.254",
+            )
             host = json.loads(
                 (snapshot / "hosts" / "probe-s1-vlan-100.json").read_text(
                     encoding="utf-8"

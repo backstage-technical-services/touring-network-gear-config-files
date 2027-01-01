@@ -159,7 +159,7 @@ def _host_address(vlan_id: int, switch_index: int, last_octet_base: int) -> tupl
     if suffix >= 254:
         raise ValueError("synthetic host address range overlaps the gateway or broadcast address")
     if vlan_id == 2:
-        raise ValueError("VLAN 2 uses the configured switch management addresses")
+        return f"10.0.2.{suffix}/16", "10.0.2.254"
     return f"10.10.{vlan_id}.{suffix}/24", f"10.10.{vlan_id}.254"
 
 
@@ -197,10 +197,10 @@ def build_snapshot(
         expected_files[destination_name] = switch["hostname"]
 
         for vlan_id in event_policy["required_vlans"]:
-            if vlan_id != 2:
-                access_ports[(switch["name"], vlan_id)] = _enabled_access_interface(
-                    parsed, int(vlan_id)
-                )
+            vlan_id = int(vlan_id)
+            access_ports[(switch["name"], vlan_id)] = _enabled_access_interface(
+                parsed, vlan_id
+            )
 
     core_edges = build_core_links(topology, parsed_switches)
     all_edges = list(core_edges)
@@ -209,12 +209,8 @@ def build_snapshot(
 
     for switch_index, switch in enumerate(event_policy["switches"], start=1):
         switch_name = switch["name"]
-        if 2 in event_policy["required_vlans"]:
-            probe_addresses.setdefault(2, []).append(switch["management_ip"])
         for vlan_id in event_policy["required_vlans"]:
             vlan_id = int(vlan_id)
-            if vlan_id == 2:
-                continue
             interface = access_ports[(switch_name, vlan_id)]
             prefix, gateway = _host_address(vlan_id, switch_index, last_octet_base)
             address = prefix.split("/", maxsplit=1)[0]
@@ -444,8 +440,6 @@ def _check_layer1_edges(bf: Any, expected_edge_count: int) -> bool:
 
 
 def _vlan_start_location(vlan_id: int) -> str:
-    if vlan_id == 2:
-        return "@enter(/bts-cisco-.*/[Vlan2])"
     return f"@enter(/probe-.*-vlan-{vlan_id}/[eth0])"
 
 
