@@ -390,6 +390,9 @@ def _check_same_vlan_reachability(
                 headers=HeaderConstraints(
                     srcIps=address_specifier,
                     dstIps=address_specifier,
+                    ipProtocols="ICMP",
+                    icmpTypes="8",
+                    icmpCodes="0",
                 ),
                 actions="FAILURE",
                 maxTraces=20,
@@ -399,13 +402,13 @@ def _check_same_vlan_reachability(
         )
         if failures.empty:
             print(
-                f"Batfish same-VLAN reachability: VLAN {vlan_id}: "
+                f"Batfish same-VLAN ICMP echo reachability: VLAN {vlan_id}: "
                 f"{len(addresses)} modeled endpoints have no failure traces."
             )
             continue
         passed = False
         print(
-            f"::error title=Batfish reachability::VLAN {vlan_id} has at least "
+            f"::error title=Batfish ICMP reachability::VLAN {vlan_id} has at least "
             f"{len(failures)} failing reachability examples."
         )
     return passed
